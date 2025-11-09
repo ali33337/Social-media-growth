@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Bilal Media – Social Growth Panel</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+body {
+  margin: 0;
+  font-family: 'Poppins', sans-serif;
+  background: #000;
+  color: #fff;
+  overflow-x: hidden;
+}
+
+/* بارش کا ایفیکٹ */
+.rain {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  background: url('https://i.ibb.co/4tYFkzT/rain.gif') repeat top center;
+  opacity: 0.3;
+  z-index: 0;
+}
+
+/* Navbar */
+.navbar {
+  background: rgba(10,10,10,0.9);
+  padding: 10px 20px;
+  text-align: center;
+  font-size: 22px;
+  font-weight: bold;
+  color: #ff7a00;
+  position: relative;
+  z-index: 2;
+}
+
+/* Container */
+.container {
+  max-width: 500px;
+  margin: 30px auto;
+  background: rgba(20,20,20,0.9);
+  padding: 20px;
+  border-radius: 12px;
+  position: relative;
+  z-index: 2;
+}
+
+/* Buttons */
+.btn {
+  width: 100%;
+  padding: 12px;
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(45deg,#ff0050,#ff7a00);
+  color: white;
+  font-weight: bold;
+  margin-top: 10px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+.btn:hover { transform: scale(1.05); }
+
+/* Input */
+input {
+  width: 100%;
+  padding: 10px;
+  border-radius: 8px;
+  border: none;
+  margin-bottom: 10px;
+}
+
+/* Hidden Sections */
+#dashboard, #depositSection, #serviceSection {
+  display: none;
+}
+
+.balance-box {
+  text-align: center;
+  margin-top: 10px;
+  font-size: 20px;
+  color: #00ff88;
+}
+
+.service-list button {
+  width: 100%;
+  margin: 5px 0;
+  background: #111;
+  color: white;
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid #333;
+  transition: 0.3s;
+}
+.service-list button:hover {
+  background: #ff7a00;
+}
+
+/* WhatsApp Button */
+.whatsapp-btn {
+  display: block;
+  text-align: center;
+  background: #25D366;
+  color: white;
+  padding: 12px;
+  border-radius: 10px;
+  text-decoration: none;
+  font-weight: bold;
+  margin-top: 20px;
+}
+
+.success {
+  background: #25D366;
+  padding: 10px;
+  text-align: center;
+  border-radius: 8px;
+  margin-top: 10px;
+  display: none;
+}
+</style>
+</head>
+<body>
+
+<div class="rain"></div>
+<div class="navbar">Bilal Media – Social Growth Panel</div>
+
+<div class="container" id="accessBox">
+  <h3 style="color:#ff7a00; text-align:center;">Enter Access Key</h3>
+  <input type="password" id="accessKey" placeholder="Enter Access Key">
+  <button class="btn" onclick="checkKey()">Enter</button>
+</div>
+
+<div class="container" id="dashboard">
+  <div class="balance-box">💰 Balance: Rs <span id="userBalance">0</span></div>
+
+  <div style="margin-top:20px;">
+    <h4 style="color:#ff7a00;">Select Platform</h4>
+    <button class="btn" onclick="showServices('Facebook')"><i class="fab fa-facebook"></i> Facebook</button>
+    <button class="btn" onclick="showServices('Instagram')"><i class="fab fa-instagram"></i> Instagram</button>
+    <button class="btn" onclick="showServices('TikTok')"><i class="fab fa-tiktok"></i> TikTok</button>
+    <button class="btn" onclick="showServices('YouTube')"><i class="fab fa-youtube"></i> YouTube</button>
+  </div>
+
+  <div style="margin-top:20px;">
+    <button class="btn" onclick="showDeposit()">💵 Deposit</button>
+  </div>
+
+  <a href="https://wa.me/923263198429" class="whatsapp-btn">📲 Contact on WhatsApp</a>
+</div>
+
+<div class="container" id="depositSection">
+  <h3 style="color:#ff7a00;">Deposit via EasyPaisa</h3>
+  <p>Send amount to <b>03263198429</b> (Bilal Media)</p>
+  <input type="number" id="depositAmount" placeholder="Enter amount (PKR)">
+  <input type="text" id="transactionId" placeholder="Enter Transaction ID">
+  <button class="btn" onclick="confirmDeposit()">Confirm Deposit</button>
+  <button class="btn" style="background:#444;" onclick="goBack()">⬅ Back</button>
+  <div class="success" id="depositSuccess">Deposit submitted! Balance updated.</div>
+</div>
+
+<div class="container" id="serviceSection">
+  <h3 style="color:#ff7a00;" id="serviceTitle"></h3>
+  <div class="service-list" id="serviceList"></div>
+  <button class="btn" style="background:#444;" onclick="goBack()">⬅ Back</button>
+</div>
+
+<script>
+let balance = 0;
+const accessPass = "BILAL123"; // آپ اپنی Key یہاں بدل سکتے ہیں
+const whatsappLink = "https://wa.me/923263198429";
+
+function checkKey(){
+  let key = document.getElementById("accessKey").value;
+  if(key === accessPass){
+    document.getElementById("accessBox").style.display="none";
+    document.getElementById("dashboard").style.display="block";
+  } else {
+    alert("Invalid Key!");
+  }
+}
+
+function showDeposit(){
+  document.getElementById("dashboard").style.display="none";
+  document.getElementById("depositSection").style.display="block";
+}
+
+function confirmDeposit(){
+  let amt = parseFloat(document.getElementById("depositAmount").value);
+  let txn = document.getElementById("transactionId").value;
+  if(amt>0 && txn!==""){
+    balance += amt;
+    document.getElementById("userBalance").innerText = balance;
+    document.getElementById("depositSuccess").style.display="block";
+    setTimeout(()=>{ document.getElementById("depositSuccess").style.display="none"; goBack(); },2000);
+    window.open(whatsappLink, "_blank");
+  } else {
+    alert("Please enter valid details!");
+  }
+}
+
+function showServices(platform){
+  document.getElementById("dashboard").style.display="none";
+  document.getElementById("serviceSection").style.display="block";
+  document.getElementById("serviceTitle").innerText = platform + " Services";
+
+  let services = [];
+  if(platform==="Facebook") services = ["Likes","Followers","Views","Comments"];
+  if(platform==="Instagram") services = ["Likes","Followers","Views","Comments"];
+  if(platform==="TikTok") services = ["Views","Followers","Hearts"];
+  if(platform==="YouTube") services = ["Subscribers","Likes","Views"];
+
+  let html = "";
+  services.forEach(s=>{
+    html += `<button onclick="placeOrder('${platform}','${s}')">${s}</button>`;
+  });
+  document.getElementById("serviceList").innerHTML = html;
+}
+
+function placeOrder(p,s){
+  alert(`${s} order placed for ${p}!`);
+  window.open(whatsappLink,"_blank");
+}
+
+function goBack(){
+  document.getElementById("serviceSection").style.display="none";
+  document.getElementById("depositSection").style.display="none";
+  document.getElementById("dashboard").style.display="block";
+}
+</script>
+</body>
+</html>
